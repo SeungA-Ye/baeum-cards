@@ -1,0 +1,10 @@
+node_modules
+dist
+
+# API Key가 들어 있는 파일은 GitHub에 올리지 않는다
+.env
+.env.local
+.env.*.local
+
+.DS_Store
+.vercel
