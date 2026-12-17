@@ -3,7 +3,7 @@
 배운 내용을 수업 카드 한 장씩으로 정리하는 React SPA입니다.
 카드를 등록·조회·수정·삭제할 수 있고, 데이터는 Supabase에 저장됩니다.
 
-- 배포 주소: (Vercel 배포 후 여기에 적기)
+- 배포 주소: https://baeum-cards.vercel.app
 - 저장소: https://github.com/SeungA-Ye/baeum-cards
 
 ## 기술 스택
