@@ -6,7 +6,7 @@ import { supabase } from './supabase.js'
 function client() {
   if (!supabase) {
     throw new Error(
-      'Supabase 환경변수(VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)가 설정되지 않았습니다.',
+      'Supabase 환경변수(VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)가 없거나 형식이 올바르지 않습니다.',
     )
   }
   return supabase
