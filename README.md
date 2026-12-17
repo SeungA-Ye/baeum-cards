@@ -49,6 +49,40 @@ npm run preview
 2. Environment Variables에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`를 등록합니다.
 3. Deploy. `vercel.json`이 모든 주소를 `index.html`로 보내 주어, `/cards/3`에서 새로고침해도 404가 나지 않습니다.
 
+## 배포 동작 확인
+
+배포 주소 https://baeum-cards.vercel.app 에서 2026-12-17에 아래 흐름을 직접 실행해 확인했습니다.
+
+| 확인한 흐름 | 실행한 주소 | 결과 |
+| --- | --- | --- |
+| 목록 조회 | `/cards` | Supabase에 저장된 카드 3장이 표시됨 |
+| 등록 | `/cards/new` | 폼 저장 후 새 카드의 상세(`/cards/5`)로 이동, 저장 알림 표시 |
+| 상세 조회 | `/cards/5` | 방금 등록한 카드의 제목·수준·내용 표시 |
+| 수정 | `/cards/5/edit` | 주제를 바꿔 저장하니 상세 화면에 반영됨 |
+| 삭제 | `/cards/5` | 확인 상자를 거쳐 삭제, 목록으로 이동해 3장으로 돌아옴 |
+| 없는 카드 | `/cards/5` (삭제 후 주소 직접 입력) | "카드를 찾을 수 없습니다" 빈 상태 표시 |
+| 없는 주소 | `/no/such` | 404 화면 표시 |
+| 주소 직접 입력·새로고침 | `/cards`, `/cards/5` | `vercel.json`의 rewrite 덕분에 404 없이 열림 |
+
+환경변수(`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`)는 Vercel 대시보드에 등록했고, 저장소에는 `.env.example`만 올렸습니다.
+
+## Supabase를 고른 이유와 연동하며 겪은 어려움
+
+**고른 이유**
+
+- 카드 데이터가 제목·수준·주제·내용처럼 칸이 정해진 표 모양이라, 표(테이블)로 저장하는 Supabase(Postgres)가 잘 맞았다.
+- SQL 파일 하나(`supabase/schema.sql`)로 테이블·권한·예시 데이터를 한 번에 만들 수 있어, 같은 환경을 다시 만들기 쉽다.
+- `supabase.from('cards').select()`처럼 요청 코드가 짧아, 과제의 중심인 React 구조와 데이터 흐름에 집중할 수 있다.
+
+**겪은 어려움과 해결**
+
+| 어려움 | 원인 | 해결 |
+| --- | --- | --- |
+| 첫 배포에서 흰 화면만 나옴 | Vercel 환경변수의 주소 값이 잘못 들어가 `createClient`가 앱 시작과 동시에 에러를 던짐 | `src/lib/supabase.js`에서 연결 실패를 `try/catch`로 잡아 `null`로 두고, 요청 시점에 `ErrorState` 화면으로 알리도록 수정 |
+| Vercel에서 환경변수 값을 고칠 수 없음 | `VITE_`로 시작하는 변수를 Secret 유형으로 만들어 수정이 막힘 | 변수를 지우고 Config 유형으로 다시 등록한 뒤 재배포 |
+| 브라우저에서 테이블을 읽고 쓸 권한 | 테이블을 만들기만 해서는 공개 키(anon)로 접근할 수 없음 | `schema.sql`에 `grant`와 RLS 정책 4개(조회·등록·수정·삭제)를 추가 |
+| 네트워크가 끊기면 에러 화면이 늦게 나옴 | Supabase 라이브러리가 조회 요청을 자동으로 재시도함 | 그동안 `Loading`을 보여 주고, 재시도가 끝나면 `ErrorState`와 "다시 시도" 버튼을 보여 줌 |
+
 ## 라우트 (7개)
 
 | 주소 | 페이지 | 하는 일 |
